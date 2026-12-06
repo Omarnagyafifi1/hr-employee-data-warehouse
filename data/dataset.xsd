@@ -1,0 +1,213 @@
+<?xml version="1.0"?>
+<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="dataset">
+    <xs:annotation><xs:documentation>Employee mock dataset for ETL and data-modelling practice. 9 original + 26 new fields. Null values are represented by an omitted element. id is not unique (CDC rows).</xs:documentation></xs:annotation>
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" name="record">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element minOccurs="0" name="id" type="xs:positiveInteger">
+                <xs:annotation><xs:documentation>[Original] Source-system employee id. NOT unique in the files: CDC updates and exact duplicates repeat it.</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element minOccurs="0" name="first_name" type="xs:string">
+                <xs:annotation><xs:documentation>[Original] Given name.</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element minOccurs="0" name="last_name" type="xs:string">
+                <xs:annotation><xs:documentation>[Original] Family name.</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element minOccurs="0" name="email" type="xs:string">
+                <xs:annotation><xs:documentation>[Original] Work email. A few new records carry malformed values.</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element minOccurs="0" name="gender" type="xs:string">
+                <xs:annotation><xs:documentation>[Original] TXT/XLSX use M/F, XML uses Male/Female; a few new records carry variants (m, FEMALE, U, blank).</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element minOccurs="0" name="age">
+                <xs:annotation><xs:documentation>[Original] Misnamed: holds BIRTH DATE. d.m.yyyy in TXT/XML, m/d/yyyy in XLSX.</xs:documentation></xs:annotation>
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:pattern value="\d{1,2}[./]\d{1,2}[./]\d{4}" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element minOccurs="0" name="salary">
+                <xs:annotation><xs:documentation>[Original] Monthly gross salary in USD stored as text with a $ sign.</xs:documentation></xs:annotation>
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:pattern value="\$\d+\.\d{2}" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element minOccurs="0" name="department" type="xs:string">
+                <xs:annotation><xs:documentation>[Original] Department name (12 values).</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element minOccurs="0" name="countyr" type="xs:string">
+                <xs:annotation><xs:documentation>[Original] Country name. Column name typo kept on purpose (rename to country in ETL).</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element minOccurs="0" name="employee_code">
+                <xs:annotation><xs:documentation>[New] Business key derived from id (EMP-000001).</xs:documentation></xs:annotation>
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:pattern value="EMP-\d{6}" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element minOccurs="0" name="phone" type="xs:string">
+                <xs:annotation><xs:documentation>[New] International phone. ~90% '+cc nnn nnn nnnn', rest in alternate layouts.</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element minOccurs="0" name="city" type="xs:string">
+                <xs:annotation><xs:documentation>[New] Real city of the country (UTF-8, accents kept). Some case/whitespace noise.</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element minOccurs="0" name="country_code">
+                <xs:annotation><xs:documentation>[New] ISO 3166-1 alpha-2.</xs:documentation></xs:annotation>
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:pattern value="[A-Z]{2}" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element minOccurs="0" name="region">
+                <xs:annotation><xs:documentation>[New] Continent of the country.</xs:documentation></xs:annotation>
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:enumeration value="Africa" />
+                    <xs:enumeration value="Asia" />
+                    <xs:enumeration value="Europe" />
+                    <xs:enumeration value="North America" />
+                    <xs:enumeration value="South America" />
+                    <xs:enumeration value="Oceania" />
+                    <xs:enumeration value="Antarctica" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element minOccurs="0" name="local_currency">
+                <xs:annotation><xs:documentation>[New] ISO 4217 currency of the country (salary itself is USD).</xs:documentation></xs:annotation>
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:pattern value="[A-Z]{3}" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element minOccurs="0" name="department_code" type="xs:string">
+                <xs:annotation><xs:documentation>[New] 3-letter department code; ~1% lowercase noise.</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element minOccurs="0" name="job_title" type="xs:string">
+                <xs:annotation><xs:documentation>[New] Title derived from level + department; ~1% case/whitespace noise.</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element minOccurs="0" name="job_level">
+                <xs:annotation><xs:documentation>[New] Seniority band. Executive = CEO and one VP per department.</xs:documentation></xs:annotation>
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:enumeration value="Intern" />
+                    <xs:enumeration value="Junior" />
+                    <xs:enumeration value="Mid" />
+                    <xs:enumeration value="Senior" />
+                    <xs:enumeration value="Lead" />
+                    <xs:enumeration value="Manager" />
+                    <xs:enumeration value="Director" />
+                    <xs:enumeration value="Executive" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element minOccurs="0" name="manager_id" type="xs:positiveInteger">
+                <xs:annotation><xs:documentation>[New] Self-referencing FK to id (empty only for the CEO). A few orphans point to missing ids.</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element minOccurs="0" name="employment_type">
+                <xs:annotation><xs:documentation>[New] Contract type.</xs:documentation></xs:annotation>
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:enumeration value="Full-Time" />
+                    <xs:enumeration value="Part-Time" />
+                    <xs:enumeration value="Contract" />
+                    <xs:enumeration value="Internship" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element minOccurs="0" name="work_mode">
+                <xs:annotation><xs:documentation>[New] Onsite / Hybrid / Remote.</xs:documentation></xs:annotation>
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:enumeration value="Onsite" />
+                    <xs:enumeration value="Hybrid" />
+                    <xs:enumeration value="Remote" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element minOccurs="0" name="employment_status">
+                <xs:annotation><xs:documentation>[New] Current status.</xs:documentation></xs:annotation>
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:enumeration value="Active" />
+                    <xs:enumeration value="On Leave" />
+                    <xs:enumeration value="Terminated" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element minOccurs="0" name="is_active" type="xs:boolean">
+                <xs:annotation><xs:documentation>[New] true unless Terminated. A few rows contradict employment_status.</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element minOccurs="0" name="hire_date" type="xs:date">
+                <xs:annotation><xs:documentation>[New] Start date (ISO yyyy-mm-dd), &gt;= 18th birthday.</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element minOccurs="0" name="termination_date" type="xs:date">
+                <xs:annotation><xs:documentation>[New] Set only when Terminated. A few are earlier than hire_date.</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element minOccurs="0" name="last_promotion_date" type="xs:date">
+                <xs:annotation><xs:documentation>[New] Most recent promotion.</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element minOccurs="0" name="years_experience" type="xs:nonNegativeInteger">
+                <xs:annotation><xs:documentation>[New] Total career years (&gt;= tenure, &lt;= age-18). Rare outliers 60-99.</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element minOccurs="0" name="education_level">
+                <xs:annotation><xs:documentation>[New] Highest education.</xs:documentation></xs:annotation>
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:enumeration value="High School" />
+                    <xs:enumeration value="Diploma" />
+                    <xs:enumeration value="Bachelor" />
+                    <xs:enumeration value="Master" />
+                    <xs:enumeration value="PhD" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element minOccurs="0" name="performance_rating">
+                <xs:annotation><xs:documentation>[New] Last review 1-5. Empty when tenure &lt; 180 days (legit null).</xs:documentation></xs:annotation>
+                <xs:simpleType>
+                  <xs:restriction base="xs:integer">
+                    <xs:minInclusive value="1" />
+                    <xs:maxInclusive value="5" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element minOccurs="0" name="bonus_pct" type="xs:decimal">
+                <xs:annotation><xs:documentation>[New] Annual bonus as % of salary (7.50 = 7.5%), driven by level x rating. Rare negatives.</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element minOccurs="0" name="training_hours" type="xs:nonNegativeInteger">
+                <xs:annotation><xs:documentation>[New] Training hours this year (0-120). Rare outliers 900-2000.</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element minOccurs="0" name="leave_days_taken" type="xs:nonNegativeInteger">
+                <xs:annotation><xs:documentation>[New] Leave days taken this year (0-30).</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element minOccurs="0" name="record_source">
+                <xs:annotation><xs:documentation>[New] System that emitted the row.</xs:documentation></xs:annotation>
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:enumeration value="HRIS" />
+                    <xs:enumeration value="PAYROLL" />
+                    <xs:enumeration value="LEGACY_ERP" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element minOccurs="0" name="created_at" type="xs:dateTime">
+                <xs:annotation><xs:documentation>[New] Row creation timestamp (ISO 8601).</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element minOccurs="0" name="updated_at" type="xs:dateTime">
+                <xs:annotation><xs:documentation>[New] Last-change timestamp. Use as CDC watermark; latest row per id wins.</xs:documentation></xs:annotation>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
