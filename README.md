@@ -8,7 +8,7 @@ HR and leadership teams need a consistent annual view of the workforce to unders
 
 The warehouse is intended to provide a conformed, analysis-ready employee history that supports:
 
-- Identifying attrition patterns by year, country, department, job level, employment type, and work mode.
+- Analyzing the causes of employee attrition by year, country, department, job level, employment type, work mode, and (when collected) standardized termination reason.
 - Comparing workforce size and employee distribution across countries and organizational groups.
 - Comparing average monthly gross salary by country, job level, and year using a common reporting currency.
 - Tracking annual hires, terminations, headcount, and workforce composition.
@@ -109,6 +109,8 @@ Recommended processing sequence for a future ETL implementation:
 ## Historical-data requirements and limitations
 
 The requested annual grain and promotion analysis require historical states. The supplied mock source contains current employee records and a limited set of CDC-style updates; it does not establish a complete annual history for every employee's salary, country, department, job, employment arrangement, or performance rating.
+
+The source files also do not contain an explicit termination-reason field. They can support descriptive attrition patterns using the available employee attributes, but direct analysis of why employees leave requires adding a standardized exit-reason field (and its collection and quality rules) to the source and warehouse.
 
 The current DDL also defines `dim_employee` as a single latest row per employee (`UNIQUE(employee_id)`). Consequently:
 
